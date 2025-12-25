@@ -41,6 +41,9 @@ public class GamePanel  extends JPanel implements Runnable
     boolean gameOver;
     boolean stalemate;
 
+    boolean isWhiteBot = false;
+    boolean isBlackBot = true;
+
     public GamePanel()
     {
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
@@ -162,6 +165,10 @@ public class GamePanel  extends JPanel implements Runnable
         }
         else if (gameOver == false && stalemate == false)
         {
+            if (current_color == WHITE && isWhiteBot || current_color == BLACK && isBlackBot) {
+                Move botMove = calculateBestMove(board, current_color == WHITE, 3);
+                executeBotMove(botMove);
+            }
             //Mouse button pressed
             if (mouse.pressed)
             {
@@ -255,6 +262,26 @@ public class GamePanel  extends JPanel implements Runnable
         active_piece.column = active_piece.getColumn(active_piece.x);
         active_piece.row = active_piece.getRow(active_piece.y);
 
+        //Create a potential move
+        Move simulatedMove = new Move(active_piece, active_piece.previous_row, active_piece.previous_column, active_piece.row, active_piece.column);
+
+        //Check if the move is valid
+        if (active_piece.canMove(simulatedMove.endColumn, simulatedMove.endRow)) {
+            canMove = true;
+
+            simulatedMove.capturedPiece = active_piece.getHittingPiece(simulatedMove.endColumn, simulatedMove.endRow);
+            if (simulatedMove.capturedPiece != null) {
+                simPieces.remove(simulatedMove.capturedPiece);
+            }
+
+            checkCastling();
+            
+            if (isIllegal(active_piece) == false && opponentCanCaptureKing() == false)
+            {
+                validSquare = true;
+            }
+        }
+
         //check if the piece is hovering over reachable square
         if (active_piece.canMove(active_piece.column, active_piece.row))
         {
@@ -273,6 +300,15 @@ public class GamePanel  extends JPanel implements Runnable
             }
             
         }
+    }
+
+    public static Piece getPieceAt(int row, int column) {
+        for (Piece piece :  simPieces) {
+            if (piece.row == row && piece.column == column) {
+                return piece;
+            }
+        }
+        return null;
     }
     
     private boolean isIllegal(Piece king)
@@ -550,8 +586,6 @@ public class GamePanel  extends JPanel implements Runnable
                 return true;
             }
         }
-
-
         return false;
     }
 
@@ -616,7 +650,7 @@ public class GamePanel  extends JPanel implements Runnable
         return false;
     }
     
-    private void promoting()
+    public void promoting()
     {
         if (mouse.pressed)
         {

@@ -8,8 +8,7 @@ public class Pawn extends Piece
     public Pawn (int color, int column, int row)
     {
         super(color, column, row); //use the constructor of the parent class to get chess piece's position
-        
-
+            
         type = Type.PAWN;
 
         if (color == GamePanel.WHITE)
@@ -67,7 +66,6 @@ public class Pawn extends Piece
                     }
                 }
             }
-            
         }
         return false;
     }
